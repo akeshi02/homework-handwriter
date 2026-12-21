@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="%TOKEN%">
+<title>Homework Handwriter</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body data-view="empty">
+
+<aside class="strip" aria-label="Settings">
+  <header class="file">
+    <h1>Homework Handwriter</h1>
+    <p id="filename">No file added</p>
+    <button type="button" class="quiet" id="pick">Add a file</button>
+    <input type="file" id="file" accept=".docx,.pdf" hidden>
+  </header>
+
+  <form id="options" autocomplete="off">
+    <label class="row" for="style">Handwriting
+      <select id="style" name="style"></select>
+    </label>
+    <button type="button" class="plainlink" id="teach">Add my own handwriting</button>
+
+    <fieldset class="row"><legend>Paper</legend>
+      <div class="samples">
+        <label><input type="radio" name="paper" value="ruled"><span class="sheet ruled" aria-hidden="true"></span>Ruled</label>
+        <label><input type="radio" name="paper" value="plain"><span class="sheet" aria-hidden="true"></span>Plain</label>
+      </div>
+      <label class="tick"><input type="checkbox" name="real">Real paper look</label>
+      <div class="under" id="paperopts">
+        <label class="row" for="paper_style">Lighting and page
+          <select id="paper_style" name="paper_style">
+            <option value="notebook">Warm grey (default)</option>
+            <option value="pink">Pink header</option>
+            <option value="cool">Cool hazy</option>
+          </select>
+        </label>
+        <label class="slide">Strength<output for="amount"></output><input type="range" id="amount" name="amount" min="0" max="1" step="0.05"></label>
+        <label class="slide">Noise<output for="noise"></output><input type="range" id="noise" name="noise" min="0" max="2" step="0.1"></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="row"><legend>Pen</legend>
+      <div class="samples">
+        <label><input type="radio" name="pen" value="blue"><svg class="ink blue" viewBox="0 0 48 20" aria-hidden="true"><path d="M3 14c5-12 9-12 9-3s6 6 9-2 6-5 5 1 5 5 8-1 6-5 11-3"/></svg>Blue</label>
+        <label><input type="radio" name="pen" value="black"><svg class="ink black" viewBox="0 0 48 20" aria-hidden="true"><path d="M3 14c5-12 9-12 9-3s6 6 9-2 6-5 5 1 5 5 8-1 6-5 11-3"/></svg>Black</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="row"><legend>Draw by hand</legend>
+      <label class="tick"><input type="checkbox" name="graphs">Graphs and diagrams</label>
+      <div class="under" id="graphopts">
+        <label class="tick"><input type="checkbox" name="colours">Keep their colours</label>
+        <label class="tick"><input type="checkbox" name="shade">Shade areas</label>
+        <label class="tick"><input type="checkbox" name="uneven">Uneven dashes</label>
+      </div>
+      <label class="tick"><input type="checkbox" name="tables">Table lines</label>
+    </fieldset>
+
+    <details class="row">
+      <summary>More settings</summary>
+      <label class="slide">Letter size<output for="size"></output><input type="range" id="size" name="size" min="1.9" max="2.7" step="0.1"></label>
+      <label class="slide">Neatness<output for="neatness"></output><input type="range" id="neatness" name="neatness" min="0" max="1" step="0.1"></label>
+      <label class="slide number">Variation<input type="number" name="seed" min="0" max="9999" step="1"></label>
+      <label class="tick" id="clearrow"><input type="checkbox" name="clear">Write letter by letter</label>
+    </details>
+  </form>
+
+  <footer>
+    <p id="stale" hidden>Settings changed since these pages were written.</p>
+    <button type="button" class="go" id="write" disabled>Write pages</button>
+    <button type="button" class="quiet" id="save" disabled>Save PDF</button>
+  </footer>
+</aside>
+
+<main>
+  <nav id="tabs" hidden aria-label="View">
+    <button type="button" data-go="check">Check the text</button>
+    <button type="button" data-go="graphs">Graphs</button>
+    <button type="button" data-go="pages">Pages</button>
+  </nav>
+
+  <section class="view" id="empty">
+    <button type="button" class="a4 start" id="start" aria-label="Add a Word or PDF file">
+      <img id="note" alt="">
+    </button>
+    <p class="onmat">Word (.docx) files give the best result. PDFs must have real text, not photos of pages.</p>
+  </section>
+
+  <section class="view" id="hand" aria-label="Add my own handwriting">
+    <div class="paper">
+      <button type="button" class="plainlink" id="handback">Back</button>
+      <h2>Add my own handwriting</h2>
+      <ol class="steps">
+        <li><h3>Print the sheet and fill it in</h3><p>Four pages. Only page 1, letters and numbers, is needed. The others add maths, Greek and engineering signs.</p><button type="button" class="quiet" id="getsheet">Save the sheet as PDF</button></li>
+        <li><h3>Add photos or scans of it</h3><p>Lay each page flat in good light, with all four corner squares in view. Everything stays on this computer.</p><button type="button" class="quiet" id="addphotos">Add photos</button><input type="file" id="photos" accept="image/jpeg,image/png,image/bmp,image/webp,.pdf" multiple hidden><p id="havepages"></p></li>
+        <li id="lettersstep" hidden><h3>Check your letters</h3><p>Click a version to leave it out. Crossed-out versions are not used.</p><div id="lettertips"></div><div id="letters"></div></li>
+        <li id="namestep" hidden><h3>Name it</h3><p>Only add your own handwriting, or one you have permission to use.</p><form id="nameform"><label for="handname">Name</label><input type="text" id="handname" maxlength="40" value="My handwriting"><button class="go">Use this handwriting</button></form></li>
+      </ol>
+      <div id="owned"></div>
+    </div>
+  </section>
+
+  <section class="view" id="check" aria-label="Check the text">
+    <div class="report" id="report"></div>
+    <div class="compare">
+      <figure id="source" hidden><div class="turn"><button type="button" class="quiet" id="prev">Previous page</button><span id="srcno"></span><button type="button" class="quiet" id="next">Next page</button></div><img id="srcimg" alt=""></figure>
+      <div class="read"><h2>What will be written</h2><p class="hint">Click any text to correct it. Formulas stay as they were read.</p><ol id="parts"></ol></div>
+    </div>
+  </section>
+
+  <section class="view" id="graphs" aria-label="Graphs"></section>
+  <section class="view" id="pages" aria-label="Pages"></section>
+</main>
+
+<div id="drop" hidden><p>Drop the file to add it</p></div>
+<div id="say" role="status" aria-live="polite"></div>
+<div id="busy" hidden role="status"><span class="nib" aria-hidden="true"></span><span id="busytext"></span></div>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# your handwriting, settings and pages: never upload these
+work/
+build/
+dist/
+__pycache__/
+*.pyc

@@ -1,0 +1,6 @@
+PyMuPDF==2.3
+numpy
+opencv-python
+matplotlib
+Pillow
+pywebview
