@@ -2,6 +2,8 @@
 
 Turns your own Word or PDF answers into pages in **your own handwriting**. It learns your letters from a photo of a printed sheet and runs offline on Windows. No account, no API key, nothing uploaded.
 
+**Website:** [akeshi02.github.io/homework-handwriter](https://akeshi02.github.io/homework-handwriter/)
+
 ![A typed page with a table and a graph, next to the same page written and drawn by hand](docs/before-and-after.png)
 
 *Left: a typed PDF. Right: the page the program made from it, in the built-in "Neat print" style.*
