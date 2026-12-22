@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://akeshi02.github.io/homework-handwriter/sitemap.xml
