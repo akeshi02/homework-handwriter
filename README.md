@@ -36,6 +36,7 @@ The program traces your pen lines and measures your word spacing. It also warns 
 - Shows your PDF beside the text it read, so you can correct mistakes first
 - Writes on ruled or plain A4 paper in blue or black, with an optional real-paper photo look, and saves a PDF
 - Varies every letter a little, so repeated letters are not exact copies
+- Adds small mistakes if you want them: a word crossed out with a pen line and written again, a slip of the pen, or a misspelled word. All three are off until you turn them on, and never touch numbers, formulas, headings or tables
 - Lists what it could not write by hand, and what you should compare with your file
 
 ## What it can't do
@@ -51,6 +52,8 @@ The sheet reader has so far been tested with simulated photos only. If your shee
 ## Please use it honestly
 
 It is meant for notes, neat copies and work where typing is allowed. If your course asks for work written by hand, ask first whether this is acceptable.
+
+The small mistakes are there for letters, props and notes that should look relaxed. Don't use them to pass typed work off as written by hand.
 
 ## Your privacy
 
@@ -80,6 +83,7 @@ The finished program is in `dist\Homework Handwriter`.
 | `ui/` | How the window looks |
 | `engine/readers.py` | Reads Word files and PDFs, including tables, formulas and graphs |
 | `engine/writer.py` | Lays out the pages, writes the letters and draws the graphs |
+| `engine/slips.py` | Chooses the optional small mistakes |
 | `engine/paperlook.py` | Adds the optional real-paper photo look to finished pages |
 | `engine/sheet.py` | Makes the handwriting sheet and reads photos of it |
 | `engine/symbols.py` | Pen strokes for Greek, maths and engineering signs |

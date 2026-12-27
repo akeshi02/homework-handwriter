@@ -22,7 +22,7 @@ command = [
     "--add-data", f"{os.path.join(HERE, 'engine', 'pengpt')}{os.pathsep}engine/pengpt",
     "--collect-binaries", "pymupdf", "--collect-all", "clr_loader", "--collect-all", "pythonnet",
 ]
-for module in ("readers", "writer", "symbols", "sheet", "paperlook", "matplotlib.textpath", "matplotlib.font_manager", "clr", "webview.platforms.winforms", "webview.platforms.edgechromium"):
+for module in ("readers", "writer", "symbols", "slips", "sheet", "paperlook", "matplotlib.textpath", "matplotlib.font_manager", "clr", "webview.platforms.winforms", "webview.platforms.edgechromium"):
     command += ["--hidden-import", module]
 for module in SKIP:
     command += ["--exclude-module", module]

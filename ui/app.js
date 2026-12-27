@@ -45,7 +45,7 @@ function fill(o) {
 function shown() {
   const o = read(); $('#graphopts').classList.toggle('off', !o.graphs); $$('#graphopts input').forEach(e => e.disabled = !o.graphs);
   $('#paperopts').classList.toggle('off', !o.real); $$('#paperopts input, #paperopts select').forEach(e => e.disabled = !o.real);
-  $('#clearrow').hidden = o.style === 'mine' || o.style.startsWith('own-'); $('output[for=size]').textContent = `${o.size.toFixed(1)} mm`; $('output[for=neatness]').textContent = `${Math.round(o.neatness * 100)}%`; $('output[for=amount]').textContent = `${Math.round(o.amount * 100)}%`; $('output[for=noise]').textContent = `${Math.round(o.noise * 100)}%`; buttons();
+  $('#clearrow').hidden = o.style === 'mine' || o.style.startsWith('own-'); $('output[for=size]').textContent = `${o.size.toFixed(1)} mm`; $('output[for=neatness]').textContent = `${Math.round(o.neatness * 100)}%`; $('output[for=amount]').textContent = `${Math.round(o.amount * 100)}%`; $('output[for=noise]').textContent = `${Math.round(o.noise * 100)}%`; for (const k of ['crossed', 'slips', 'spelling']) $(`output[for=${k}]`).textContent = o[k] ? `${o[k]} a page` : 'Off'; buttons();
 }
 function note() { $('#note').src = link('/note', { style: $('#style').value, text: NOTE.join('|') }); $('#note').alt = NOTE.filter(Boolean).join(' '); }
 form.addEventListener('input', e => { shown(); if (e.target.name === 'style') note(); if (e.target.name === 'pen') call('/look', read()).then(note).catch(() => {}); });
@@ -173,4 +173,4 @@ $('#save').onclick = async () => {
   try { const r = await call('/save', {}); if (r.download) { make('a', { href: link('/pages.pdf'), download: r.download }).click(); say('PDF saved to your downloads.'); } else if (r.saved) say(`PDF saved: ${r.saved}`); } catch (e) { say(e.message, true); }
 };
 
-(async () => { try { S = await call('/state'); fill(S.options); note(); if (S.parts.length) { $('#filename').textContent = S.name; $('#tabs').hidden = false; $('#pick').textContent = 'Change file'; $('#tabs [data-go=graphs]').hidden = !S.parts.some(p => p.kind === 'image'); check(); go('check'); } buttons(); } catch (e) { say(e.message, true); } })();
+(async () => { try { S = await call('/state'); fill(S.options); note(); $('#mistakes').open = ['crossed', 'slips', 'spelling'].some(k => S.options[k]); if (S.parts.length) { $('#filename').textContent = S.name; $('#tabs').hidden = false; $('#pick').textContent = 'Change file'; $('#tabs [data-go=graphs]').hidden = !S.parts.some(p => p.kind === 'image'); check(); go('check'); } buttons(); } catch (e) { say(e.message, true); } })();

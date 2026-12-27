@@ -60,7 +60,7 @@ class Box:
 
 class Hand:
     def __init__(self, style, bank, glyphs, marks, same, report, pen_dir, model, xheight=2.3, neatness=.5, seed=1):
-        self.style, self.rep, self.job, self.X, self.r = style, report, (pen_dir, model, style), xheight, np.random.default_rng(seed)
+        self.style, self.rep, self.job, self.X, self.r, self.odd = style, report, (pen_dir, model, style), xheight, np.random.default_rng(seed), np.random.default_rng([seed, 43])
         self.m, self.same, self.words, self.turn = 2 * (1 - neatness), same, {}, {}
         self.v = .7 + .5 * self.m                                   # even the neatest hand never draws the same letter or line twice
         self.g = {c: [parse(s)] for c, s in glyphs.items()}; self.marks = {c: parse(s) for c, s in marks.items()}
@@ -161,6 +161,34 @@ class Hand:
                     b.right(self.char(c, k), gap * k * self.r.normal(1, .1 * self.m)); before += c; self.stats["letters"] += 1
             before += run if len(run) > 1 else ""
         return b
+
+    # ---- small mistakes, only when they are asked for. They have their own chance numbers, so everything else on the page stays the same.
+    def cross_out(self, b, k):
+        """A written word with a pen line through it: usually one line, sometimes two, now and then a quick zigzag."""
+        r = self.odd; o = Box(); o.put(b); w, y = b.w, -.5 * k; a, z = -.25 * k, w + .25 * k; how = r.random(); tilt = r.normal(0, .1) * k
+
+        def stroke(dy, x0=a, x1=z):
+            t = np.linspace(0, 1, max(6, int((x1 - x0) / 1.2))); bend = r.normal(0, .09, 2) * k
+            return np.c_[x0 + (x1 - x0) * t, y + dy + tilt * (1 - 2 * t) + bend[0] * np.sin(np.pi * t) + bend[1] * np.sin(2 * np.pi * t)]
+        if how < .62: o.s.append((stroke(0), 1.15))
+        elif how < .86: o.s += [(stroke(-.17 * k), 1.1), (stroke(.16 * k, a + abs(r.normal(0, .3)) * k, z - abs(r.normal(0, .3)) * k), 1.1)]
+        else:
+            n = max(5, int(w / (.42 * k))); x = np.linspace(a, z, n) + r.normal(0, .06 * k, n); o.s.append((smooth(np.c_[x, y + np.where(np.arange(n) % 2, .36, -.36) * k * r.uniform(.8, 1.15, n)], 5), 1.05))
+        o.w = z; return o
+
+    def slip(self, b, k):
+        """One small slip of the pen in a word: a tail that runs on, a gap where the ink skipped, or a line gone over twice."""
+        r = self.odd; long = [i for i, (p, _) in enumerate(b.s) if len(p) > 5 and np.hypot(*np.diff(p, axis=0).T).sum() > 1.1 * k]
+        if not long: return b
+        how = r.random(); i = long[-1] if how < .4 else long[int(r.integers(len(long)))]; p, t = b.s[i]; s = list(b.s)
+        if how < .4:                                                # the pen leaves the paper late
+            d = p[-1] - p[-4]; d = d / max(1e-6, np.hypot(*d)); d = np.array([abs(d[0]) * .6 + .5, d[1] * .5 - .15]); u = np.linspace(0, 1, 7)[1:, None]; s[i] = (np.vstack([p, p[-1] + u * d * k * r.uniform(.5, .9)]), t)
+        elif how < .7:                                              # the ink skips
+            L = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; u = np.linspace(0, L[-1], max(40, len(p))); q = np.c_[np.interp(u, L, p[:, 0]), np.interp(u, L, p[:, 1])]
+            x = r.uniform(.3, .6) * L[-1]; g = r.uniform(.16, .28) * k; s[i:i + 1] = [(q[u < x], t * .85), (q[u > x + g], t)]
+        else:                                                       # gone over twice
+            n = len(p); m = max(5, int(n * r.uniform(.4, .7))); a = int(r.integers(0, n - m + 1)); s.append((p[a:a + m] + r.normal(0, .055, 2) * k + np.linspace(0, 1, m)[:, None] * r.normal(0, .06, 2) * k, t * .95))
+        b.s = s; return b
 
     # ---- equations
     def row(self, nodes, k):
@@ -409,6 +437,10 @@ class Pages:
                         else: b = h.word(q, k * (.66 if sc else 1), spell)
                         b.txt = part if m else b.txt; cur = cur or Box()
                         cur.put(b, cur.w + (.17 if sc or not cur.w else .2) * k if cur.w else 0, {"sup": -.85 * k, "sub": .38 * k}.get(sc, 0))
+            elif it[0] in ("crossed", "spelling", "slip"):
+                b = h.word(it[1], k, spell); cur = cur or Box(); gap = .2 * k if cur.w else 0
+                if it[0] == "crossed": b.txt = ""; cur.right(h.cross_out(b, k), gap); end(); out.append("gap"); cur = Box(); gap = 0; b = h.word(it[2], k, spell)
+                b.txt = it[2]; cur.right(h.slip(b, k) if it[0] == "slip" else b, gap)
             elif it[0] == "math":
                 if len(it[1]) == 1: cur = cur or Box(); cur.right(h.row(it[1], k), .2 * k)
                 else:
@@ -639,6 +671,7 @@ def all_words(blocks, hand):
                 for run in re.findall(r"[A-Za-z]+|[^A-Za-z]", clean(i[1])):
                     if hand.by_model(run, before): out.append(run)
                     before = run
+            elif i[0] in ("crossed", "spelling", "slip"): out.extend(w for w in ({i[1], i[2]} if i[0] == "crossed" else {i[1]}) if hand.by_model(w))
     for b in blocks:
         if "items" in b: go(b["items"]); go([("text", b.get("label") or "", "")])
         if b["k"] == "table":
@@ -653,12 +686,14 @@ def written(blocks):
     return re.sub(r"\s", "", clean(text_of(blocks)))
 
 
-def make_pdf(blocks, out, report, bank, pen_dir, model, style="f912z", paper="ruled", pen=(.07, .13, .5), size=2.3, spacing=8., neatness=.5, seed=1, letters_only=False, graphs=False, graph_colours=True, neat_tables=False, shade=False, uneven_dashes=True, progress=print):
+def make_pdf(blocks, out, report, bank, pen_dir, model, style="f912z", paper="ruled", pen=(.07, .13, .5), size=2.3, spacing=8., neatness=.5, seed=1, letters_only=False, graphs=False, graph_colours=True, neat_tables=False, shade=False, uneven_dashes=True, crossed=0, spelling=0, slips=0, progress=print):
     from collections import Counter
     from symbols import GLYPHS, MARKS, SAME
+    import slips as mistakes
+    plan, done = mistakes.plan(blocks, crossed, spelling, slips, seed)
     h = Hand(style, bank, GLYPHS, MARKS, SAME, report, pen_dir, model, size, neatness, seed)
-    if not letters_only and not h.own: h.prepare(all_words(blocks, h), progress)
-    p = Pages(h, paper, spacing, pen, seed=seed); p.graphs, p.colours, p.neat, p.shade, p.uneven = graphs, graph_colours, neat_tables, shade, uneven_dashes; p.write(blocks); n = p.save(out)
+    if not letters_only and not h.own: h.prepare(all_words(plan, h), progress)
+    p = Pages(h, paper, spacing, pen, seed=seed); p.graphs, p.colours, p.neat, p.shade, p.uneven = graphs, graph_colours, neat_tables, shade, uneven_dashes; p.write(plan); n = p.save(out)
     text = lambda s: Counter(c for c in unicodedata.normalize("NFKC", s) if not c.isspace())
     want, got = text(written([b for b in blocks])), text("".join(b.txt for b in p.pages))
     drawn = sum(b["k"] == "image" and bool(b.get("art")) and b.get("hand", graphs) for b in blocks)
@@ -666,6 +701,9 @@ def make_pdf(blocks, out, report, bank, pen_dir, model, style="f912z", paper="ru
         report.info = [t for t in report.info if "text inside a picture stays printed" not in t]; report.add(report.check, f"{drawn} graph(s) were drawn by hand. Compare their labels and values with your file.")
     kept = sum(b["k"] == "image" and not b.get("art") for b in blocks)
     if graphs and kept: report.add(report.info, f"{kept} picture(s) are photos or image files, not lines, so they stay printed.")
+    left, redone = [f"{a} ({b})" for k, a, b in done if k == "spelling"], [b for k, a, b in done if k == "crossed"]
+    if left: report.add(report.check, f"{len(left)} word(s) were misspelled on purpose, with the right word in brackets: {', '.join(left)}")
+    if redone: report.add(report.info, f"{len(redone)} word(s) were crossed out and written again: {', '.join(redone)}")
     p.want, p.got = want, got; lost = {c: k for c, k in ((c, want[c] - got[c]) for c in want) if k > 0 and c not in "&"}
     if lost: report.add(report.missed, "Some characters in your file were not drawn: " + ", ".join(f"{c} x{k}" for c, k in lost.items()))
     progress(f"Done: {n} page(s), {sum(got.values())} characters drawn. {h.stats['pengpt']} words by PenGPT."); return p

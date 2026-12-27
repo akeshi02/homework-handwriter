@@ -30,7 +30,7 @@ import readers, sheet, writer
 from symbols import GLYPHS, MARKS, SAME
 
 PENS = {"blue": (.07, .13, .5), "black": (.08, .08, .1)}
-OPTIONS = dict(style="mine", paper="ruled", pen="blue", size=2.3, neatness=.5, seed=1, graphs=True, colours=True, shade=False, uneven=True, tables=True, clear=False, real=False, amount=.5, paper_style="notebook", noise=1.0)
+OPTIONS = dict(style="mine", paper="ruled", pen="blue", size=2.3, neatness=.5, seed=1, graphs=True, colours=True, shade=False, uneven=True, tables=True, clear=False, real=False, amount=.5, paper_style="notebook", noise=1.0, crossed=0, spelling=0, slips=0)
 TOKEN = secrets.token_urlsafe(18)
 
 
@@ -213,11 +213,11 @@ class Desk:
         for k, v in new.items():
             if k not in OPTIONS: continue
             if isinstance(OPTIONS[k], bool): o[k] = bool(v)
-            elif isinstance(OPTIONS[k], (int, float)): o[k] = type(OPTIONS[k])(min({"size": 2.7, "neatness": 1, "amount": 1, "noise": 2, "seed": 9999}[k], max({"size": 1.9, "neatness": 0, "amount": 0, "noise": 0, "seed": 0}[k], float(v))))
+            elif isinstance(OPTIONS[k], (int, float)): o[k] = type(OPTIONS[k])(min({"size": 2.7, "neatness": 1, "amount": 1, "noise": 2, "seed": 9999, "crossed": 8, "spelling": 6, "slips": 12}[k], max({"size": 1.9, "neatness": 0, "amount": 0, "noise": 0, "seed": 0, "crossed": 0, "spelling": 0, "slips": 0}[k], float(v))))
             elif v in {"style": self.styles, "paper": ("ruled", "plain"), "pen": tuple(PENS), "paper_style": ("notebook", "pink", "cool")}[k]: o[k] = v
         json.dump(o, open(self.settings, "w"))
 
-    def look(self): o = self.opt; return dict(style=o["style"], paper=o["paper"], pen=PENS[o["pen"]], size=o["size"], neatness=o["neatness"], seed=o["seed"], graphs=o["graphs"], graph_colours=o["colours"], neat_tables=not o["tables"], shade=o["shade"], uneven_dashes=o["uneven"], letters_only=o["clear"])
+    def look(self): o = self.opt; return dict(style=o["style"], paper=o["paper"], pen=PENS[o["pen"]], size=o["size"], neatness=o["neatness"], seed=o["seed"], graphs=o["graphs"], graph_colours=o["colours"], neat_tables=not o["tables"], shade=o["shade"], uneven_dashes=o["uneven"], letters_only=o["clear"], crossed=o["crossed"], spelling=o["spelling"], slips=o["slips"])
 
     def write(self, new, figures):
         with self.lock:

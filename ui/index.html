@@ -59,6 +59,14 @@
       <label class="tick"><input type="checkbox" name="tables">Table lines</label>
     </fieldset>
 
+    <details class="row" id="mistakes">
+      <summary>Small mistakes</summary>
+      <label class="slide">Crossed-out words<output for="crossed"></output><input type="range" id="crossed" name="crossed" min="0" max="8" step="1"></label>
+      <label class="slide">Slips of the pen<output for="slips"></output><input type="range" id="slips" name="slips" min="0" max="12" step="1"></label>
+      <label class="slide">Misspelled words<output for="spelling"></output><input type="range" id="spelling" name="spelling" min="0" max="6" step="1"></label>
+      <p class="hint">Amounts are for a full page. Only plain words in paragraphs change. Misspelled words stay wrong, and are listed under Check the text.</p>
+    </details>
+
     <details class="row">
       <summary>More settings</summary>
       <label class="slide">Letter size<output for="size"></output><input type="range" id="size" name="size" min="1.9" max="2.7" step="0.1"></label>
