@@ -65,6 +65,20 @@ fieldset :focus-visible + span { outline: 3px solid var(--pencil); outline-offse
 fieldset figure { display: none; width: 100%; }
 fieldset:has([value=neat]:checked) .neat, fieldset:has([value=slanted]:checked) .slanted, fieldset:has([value=learned]:checked) .learned { display: block; }
 
+/* ---- small mistakes (1.1) */
+#mistakes h2 { font-size: 34px; line-height: 40px; letter-spacing: -.02em; margin-bottom: var(--r); }
+.mistakes-demo { margin-top: var(--r); max-width: 960px; }
+.toggle legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.toggle label { margin-bottom: 16px; }
+.toggle span { border-color: var(--rule); background: var(--paper); color: var(--ink); }
+.toggle label:hover span { border-color: var(--ink); }
+.toggle :checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.toggle :focus-visible + span { outline: 3px solid var(--pencil-deep); outline-offset: 2px; }
+.toggle figure img { border: 1.5px solid var(--ink); background: var(--paper); }
+.toggle figcaption { background: var(--paper); padding-top: 8px; line-height: 24px; }
+.toggle:has([value=on]:checked) .on, .toggle:has([value=off]:checked) .off { display: block; }
+.mistake-list { margin-top: var(--r); }
+
 /* ---- steps and lists */
 .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--r) 56px; align-items: start; }
 .steps { list-style: none; counter-reset: n; display: grid; gap: var(--r); }
